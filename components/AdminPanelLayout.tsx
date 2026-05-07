@@ -12,6 +12,10 @@ import {
   Mail,
   Settings2,
   X,
+  Store,
+  ShoppingBag,
+  Package,
+  ClipboardList,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -25,6 +29,10 @@ const MAIN_APP =
 const nav = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/users", label: "Users", icon: Users },
+  { href: "/vendors", label: "Vendors", icon: Store },
+  { href: "/shops", label: "Shops", icon: ShoppingBag },
+  { href: "/catalog-products", label: "Products", icon: Package },
+  { href: "/marketplace-orders", label: "Orders", icon: ClipboardList },
   { href: "/reminders", label: "Reminders", icon: Bell },
   { href: "/contacts", label: "Contacts", icon: Mail },
   { href: "/system", label: "System", icon: Settings2 },

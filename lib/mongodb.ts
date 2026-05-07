@@ -1,20 +1,32 @@
 import mongoose from "mongoose";
+import { getMongoUri } from "@/lib/env";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error(
-    "Please define the MONGODB_URI environment variable in giftadmin/.env or .env.local",
-  );
+interface MongooseCache {
+  conn: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
 }
 
-let cached = (global as any).mongoose;
+const globalForMongoose = globalThis as typeof globalThis & {
+  _giftAdminMongoose?: MongooseCache;
+};
 
-if (!cached) {
-  cached = (global as any).mongoose = { conn: null, promise: null };
+let cached: MongooseCache = globalForMongoose._giftAdminMongoose ?? {
+  conn: null,
+  promise: null,
+};
+
+if (!globalForMongoose._giftAdminMongoose) {
+  globalForMongoose._giftAdminMongoose = cached;
 }
 
 async function connectToDatabase() {
+  const uri = getMongoUri();
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is not set. Use the same URI as gift/ and giftshop/.",
+    );
+  }
+
   if (cached.conn) {
     return cached.conn;
   }
@@ -22,11 +34,11 @@ async function connectToDatabase() {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
-    };
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 10_000,
+    } as const;
 
-    cached.promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => {
-      return mongoose;
-    });
+    cached.promise = mongoose.connect(uri, opts).then((m) => m);
   }
   cached.conn = await cached.promise;
   return cached.conn;
